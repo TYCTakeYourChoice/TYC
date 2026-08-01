@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TYC — Take Your Choice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e0e10;
+    --panel:#17171a;
+    --panel-2:#1f1f23;
+    --ivory:#f3eee4;
+    --muted:#9a9791;
+    --brass:#c6a15b;
+    --brass-dim:#8f7a4d;
+    --olive:#7c8a68;
+    --line: rgba(243,238,228,0.09);
+    --radius: 2px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--ivory);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .mono{
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:0.04em;
+  }
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+  ::selection{background:var(--brass);color:var(--ink);}
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible, .chip:focus-visible{
+    outline:2px solid var(--brass);
+    outline-offset:3px;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(14,14,16,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{
+    display:flex;align-items:center;justify-content:space-between;
+    height:76px;
+  }
+  .logo{
+    font-family:'Fraunces',serif;
+    font-size:22px;
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+  }
+  .logo span{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:0.12em;
+  }
+  .nav-links{display:flex;gap:36px;font-size:14px;color:var(--muted);}
+  .nav-links a{transition:color .2s;}
+  .nav-links a:hover{color:var(--ivory);}
+  .nav-right{display:flex;align-items:center;gap:22px;}
+  .cart-btn{
+    display:flex;align-items:center;gap:8px;
+    border:1px solid var(--line);
+    padding:9px 16px;
+    font-size:13px;
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--ivory);
+    background:transparent;
+    cursor:pointer;
+    transition:border-color .2s, background .2s;
+  }
+  .cart-btn:hover{border-color:var(--brass);}
+  .cart-count{color:var(--brass);}
+
+  @media (max-width:820px){ .nav-links{display:none;} }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:96px 0 80px;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:60px;
+    align-items:center;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    color:var(--brass);
+    text-transform:uppercase;
+    margin-bottom:22px;
+    display:block;
+  }
+  .hero h1{
+    font-size:clamp(42px,6vw,74px);
+    line-height:0.98;
+    margin-bottom:26px;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--brass);
+  }
+  .hero p.lede{
+    color:var(--muted);
+    font-size:17px;
+    line-height:1.6;
+    max-width:440px;
+    margin-bottom:36px;
+  }
+  .hero-cta{display:flex;gap:16px;align-items:center;}
+  .btn-primary{
+    background:var(--brass);
+    color:var(--ink);
+    padding:15px 28px;
+    font-size:14px;
+    font-weight:600;
+    border:none;
+    cursor:pointer;
+    transition:transform .18s, background .2s;
+  }
+  .btn-primary:hover{background:#d4ae68; transform:translateY(-1px);}
+  .btn-ghost{
+    color:var(--ivory);
+    font-size:14px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:2px;
+    transition:border-color .2s;
+  }
+  .btn-ghost:hover{border-color:var(--brass);}
+
+  /* chooser component - the signature element */
+  .chooser{position:relative; height:420px;}
+  .choice-stage{
+    position:relative;
+    width:100%;height:100%;
+  }
+  .choice-card{
+    position:absolute;
+    inset:0;
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:34px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1), opacity .5s, filter .5s;
+    cursor:pointer;
+  }
+  .choice-card .swatch{
+    width:100%;height:180px;
+    background:var(--gradient, linear-gradient(135deg, var(--olive), var(--panel-2)));
+    position:relative;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .choice-card .swatch svg{width:56px;height:56px;stroke:var(--ivory);opacity:.85;}
+  .choice-card .swatch img, .card .swatch img, .drawer-item .sw img{
+    width:100%; height:100%; object-fit:cover;
+  }
+  .choice-card .meta{margin-top:22px;}
+  .choice-card .cat{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
+  .choice-card h3{font-size:26px;margin:8px 0 6px;}
+  .choice-card .price{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--brass);
+    font-size:15px;
+  }
+  .choice-dots{
+    display:flex;gap:10px;
+    margin-top:24px;
+  }
+  .dot{
+    width:34px;height:2px;
+    background:var(--line);
+    cursor:pointer;
+    transition:background .2s;
+  }
+  .dot.active{background:var(--brass);}
+
+  /* ---------- PROCESS ---------- */
+  .process{padding:80px 0; border-bottom:1px solid var(--line);}
+  .process-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:48px; flex-wrap:wrap; gap:20px;}
+  .process-head h2{font-size:34px;}
+  .process-head p{color:var(--muted); font-size:14px; max-width:320px;}
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line);}
+  .step{background:var(--ink); padding:34px 30px;}
+  .step .num{font-family:'IBM Plex Mono',monospace; color:var(--brass); font-size:13px; margin-bottom:18px; display:block;}
+  .step h3{font-size:20px; margin-bottom:10px;}
+  .step p{color:var(--muted); font-size:14px; line-height:1.6;}
+
+  @media (max-width:820px){ .steps{grid-template-columns:1fr;} .hero-grid{grid-template-columns:1fr;} .chooser{height:380px; margin-top:20px;} }
+
+  /* ---------- CATALOG ---------- */
+  .catalog{padding:88px 0 100px;}
+  .catalog-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:40px;flex-wrap:wrap;gap:18px;
+  }
+  .catalog-head h2{font-size:34px;}
+  .filters{display:flex; gap:10px; flex-wrap:wrap;}
+  .chip{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.05em;
+    color:var(--muted);
+    background:transparent;
+    border:1px solid var(--line);
+    padding:9px 18px;
+    cursor:pointer;
+    transition:all .2s;
+  }
+  .chip:hover{color:var(--ivory); border-color:var(--muted);}
+  .chip.active{color:var(--ink); background:var(--brass); border-color:var(--brass);}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .card{
+    background:var(--ink);
+    padding:30px;
+    display:flex;flex-direction:column;
+    transition:background .25s;
+  }
+  .card:hover{background:var(--panel);}
+  .card .index{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--muted);
+    margin-bottom:18px;
+  }
+  .card .swatch{
+    height:150px;
+    margin-bottom:20px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .card .swatch svg{width:44px;height:44px;stroke:var(--ivory);opacity:.8;}
+  .card .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;color:var(--olive);
+    text-transform:uppercase;letter-spacing:0.1em;
+    margin-bottom:8px;
+  }
+  .card h3{font-size:19px;margin-bottom:8px;}
+  .card .desc{color:var(--muted);font-size:13px;line-height:1.55;margin-bottom:18px;flex-grow:1;}
+  .card .row{display:flex;justify-content:space-between;align-items:center;}
+  .card .price{font-family:'IBM Plex Mono',monospace;color:var(--brass);font-size:14px;}
+  .add-btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ivory);
+    background:transparent;
+    border:1px solid var(--line);
+    padding:8px 14px;
+    cursor:pointer;
+    transition:all .2s;
+  }
+  .add-btn:hover{border-color:var(--brass); color:var(--brass);}
+  .add-btn.added{background:var(--olive); border-color:var(--olive); color:var(--ink);}
+
+  @media (max-width:900px){ .grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:600px){ .grid{grid-template-columns:1fr;} }
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--line); padding:56px 0 40px;}
+  .foot-grid{display:flex; justify-content:space-between; flex-wrap:wrap; gap:30px;}
+  .foot-brand p{color:var(--muted); font-size:13px; max-width:280px; margin-top:14px; line-height:1.6;}
+  .foot-cols{display:flex; gap:64px;}
+  .foot-col h4{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:16px;}
+  .foot-col a{display:block; font-size:14px; margin-bottom:10px; color:var(--ivory); opacity:.85;}
+  .foot-col a:hover{opacity:1; color:var(--brass);}
+  .foot-bottom{margin-top:50px; padding-top:24px; border-top:1px solid var(--line); display:flex; justify-content:space-between; font-size:12px; color:var(--muted); flex-wrap:wrap; gap:10px;}
+
+  /* ---------- DRAWER ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.5);
+    opacity:0; pointer-events:none; transition:opacity .3s; z-index:90;
+  }
+  .overlay.open{opacity:1; pointer-events:auto;}
+  .drawer{
+    position:fixed; top:0; right:0; height:100%; width:400px; max-width:90vw;
+    background:var(--panel); border-left:1px solid var(--line);
+    transform:translateX(100%); transition:transform .35s cubic-bezier(.2,.8,.2,1);
+    z-index:95; display:flex; flex-direction:column;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{padding:26px 28px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
+  .drawer-head h3{font-size:20px;}
+  .close-btn{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;}
+  .close-btn:hover{color:var(--brass);}
+  .drawer-items{flex-grow:1; overflow-y:auto; padding:20px 28px;}
+  .drawer-empty{color:var(--muted); font-size:14px; margin-top:40px; text-align:center;}
+  .drawer-item{display:flex; gap:14px; padding:16px 0; border-bottom:1px solid var(--line);}
+  .drawer-item .sw{width:56px;height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .drawer-item .sw svg{width:26px;height:26px;stroke:var(--ivory);opacity:.8;}
+  .drawer-item .info{flex-grow:1;}
+  .drawer-item .info h4{font-size:14px; margin-bottom:4px; font-weight:600;}
+  .drawer-item .info .price{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--brass);}
+  .drawer-item .remove{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer; font-family:'IBM Plex Mono',monospace;}
+  .drawer-item .remove:hover{color:#c66;}
+  .drawer-foot{padding:24px 28px; border-top:1px solid var(--line);}
+  .drawer-foot .total-row{display:flex; justify-content:space-between; margin-bottom:18px; font-family:'IBM Plex Mono',monospace; font-size:14px;}
+  .ship-btn{
+    width:100%; padding:15px; background:var(--brass); color:var(--ink);
+    border:none; font-weight:600; font-size:14px; cursor:pointer; transition:background .2s;
+  }
+  .ship-btn:hover{background:#d4ae68;}
+  .ship-note{font-size:11px; color:var(--muted); text-align:center; margin-top:12px;}
+
+  /* ---------- ADMIN PANEL ---------- */
+  .admin-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.6);
+    display:none; align-items:center; justify-content:center;
+    z-index:200; padding:24px;
+  }
+  .admin-overlay.open{display:flex;}
+  .admin-panel{
+    background:var(--panel); border:1px solid var(--line);
+    width:100%; max-width:640px; max-height:86vh;
+    display:flex; flex-direction:column;
+  }
+  .admin-head{
+    padding:22px 26px; border-bottom:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .admin-head h3{font-size:19px;}
+  .admin-body{padding:22px 26px; overflow-y:auto;}
+  .admin-note{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted);
+    background:var(--panel-2); border:1px solid var(--line);
+    padding:10px 14px; margin-bottom:20px; line-height:1.6;
+  }
+  .admin-form{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:26px;
+  }
+  .admin-form .full{grid-column:1/-1;}
+  .admin-form label{
+    font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:0.08em; display:block; margin-bottom:6px;
+  }
+  .admin-form input, .admin-form select, .admin-form textarea{
+    width:100%; background:var(--ink); border:1px solid var(--line); color:var(--ivory);
+    padding:10px 12px; font-family:'Inter',sans-serif; font-size:13px;
+  }
+  .admin-form textarea{resize:vertical; min-height:54px; font-family:'Inter',sans-serif;}
+  .admin-form input:focus, .admin-form select:focus, .admin-form textarea:focus{
+    outline:1px solid var(--brass); border-color:var(--brass);
+  }
+  .admin-add-btn{
+    grid-column:1/-1; background:var(--brass); color:var(--ink); border:none;
+    padding:12px; font-weight:600; font-size:13px; cursor:pointer;
+  }
+  .admin-add-btn:hover{background:#d4ae68;}
+  .admin-list-head{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px;
+    border-top:1px solid var(--line); padding-top:20px;
+  }
+  .admin-row{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 0; border-bottom:1px solid var(--line);
+  }
+  .admin-row .ar-info{flex-grow:1;}
+  .admin-row .ar-info h4{font-size:14px; margin-bottom:2px;}
+  .admin-row .ar-info span{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted);}
+  .admin-row .ar-actions{display:flex; gap:8px;}
+  .admin-row button{
+    font-family:'IBM Plex Mono',monospace; font-size:11px;
+    background:transparent; border:1px solid var(--line); color:var(--ivory);
+    padding:6px 12px; cursor:pointer; transition:all .2s;
+  }
+  .admin-row button:hover{border-color:var(--brass); color:var(--brass);}
+  .admin-row button.danger:hover{border-color:#c66; color:#c66;}
+  .admin-close{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;}
+  .admin-close:hover{color:var(--brass);}
+
+  /* ---------- CHECKOUT ---------- */
+  .pay-tabs{display:flex; gap:8px; margin-bottom:20px;}
+  .pay-tab{
+    flex:1; text-align:center; padding:10px 8px;
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+    border:1px solid var(--line); color:var(--muted);
+    cursor:pointer; transition:all .2s; background:transparent;
+  }
+  .pay-tab.active{color:var(--ink); background:var(--brass); border-color:var(--brass);}
+  .co-order-total{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 16px; background:var(--panel-2); border:1px solid var(--line);
+    margin-bottom:20px; font-family:'IBM Plex Mono',monospace; font-size:14px;
+  }
+  .co-order-total span:last-child{color:var(--brass); font-size:16px;}
+  .co-card-row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .qr-box{
+    width:120px; height:120px; margin:14px auto 6px;
+    border:1px dashed var(--line); display:flex; align-items:center; justify-content:center;
+    color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:11px; text-align:center;
+  }
+  .co-success{text-align:center; padding:20px 0;}
+  .co-success .tick{
+    width:56px; height:56px; border-radius:50%; background:var(--olive);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 20px;
+    font-size:26px; color:var(--ink);
+  }
+  .co-success h3{font-size:22px; margin-bottom:8px;}
+  .co-success p{color:var(--muted); font-size:13px; margin-bottom:4px;}
+  .co-success .order-id{font-family:'IBM Plex Mono',monospace; color:var(--brass); font-size:15px; margin:14px 0;}
+  .co-back{
+    background:none; border:none; color:var(--muted); font-family:'IBM Plex Mono',monospace;
+    font-size:12px; cursor:pointer; margin-bottom:16px;
+  }
+  .co-back:hover{color:var(--brass);}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="logo">TYC <span>TAKE YOUR CHOICE</span></div>
+    <div class="nav-links">
+      <a href="#chooser">Choose</a>
+      <a href="#process">Shipping</a>
+      <a href="#catalog">Catalog</a>
+      <a href="#footer">Contact</a>
+    </div>
+    <div class="nav-right">
+      <button class="cart-btn" id="customerNavBtn">Login</button>
+      <button class="cart-btn" id="openAdmin" style="border-color:var(--olive);">Admin</button>
+      <button class="cart-btn" id="openDrawer">
+        Your Choices <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<section class="hero" id="chooser">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">No. 001 — Curated Goods, Shipped Direct</span>
+      <h1>Pick what<br>speaks to you.<br><em>We handle the rest.</em></h1>
+      <p class="lede">TYC is a small, considered catalog. Three choices at a time, nothing crowding the shelf. Choose one, add to your list, and we ship it to your door — tracked from the moment it leaves us.</p>
+      <div class="hero-cta">
+        <a href="#catalog" class="btn-primary">Browse the catalog</a>
+        <a href="#process" class="btn-ghost">How shipping works</a>
+      </div>
+    </div>
+
+    <div class="chooser">
+      <div class="choice-stage" id="choiceStage"></div>
+      <div class="choice-dots" id="choiceDots"></div>
+    </div>
+  </div>
+</section>
+
+<section class="process" id="process">
+  <div class="wrap">
+    <div class="process-head">
+      <h2>Three steps.<br>No detours.</h2>
+      <p>Every order at TYC follows the same short path — from your decision to your doorstep.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="num">01 — Choose</span>
+        <h3>Make your pick</h3>
+        <p>Filter by curated, trending, or new. Add anything that fits your list — no minimums, no bundles you didn't ask for.</p>
+      </div>
+      <div class="step">
+        <span class="num">02 — Confirm</span>
+        <h3>Review your list</h3>
+        <p>Open your choices, adjust freely, and confirm. You'll get a single order number for everything in it.</p>
+      </div>
+      <div class="step">
+        <span class="num">03 — Ship</span>
+        <h3>We ship it</h3>
+        <p>Packed within 24 hours and shipped with tracking sent straight to you. That's the whole job.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="catalog" id="catalog">
+  <div class="wrap">
+    <div class="catalog-head">
+      <h2>The catalog</h2>
+      <div class="filters" id="filters">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="curated">Curated</button>
+        <button class="chip" data-filter="trending">Trending</button>
+        <button class="chip" data-filter="new">New</button>
+      </div>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </div>
+</section>
+
+<footer id="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="logo">TYC <span>TAKE YOUR CHOICE</span></div>
+        <p>A small catalog, shipped well. Every choice packed with care and tracked from our shelf to yours.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h4>Shop</h4>
+          <a href="#catalog">Full catalog</a>
+          <a href="#chooser">Featured picks</a>
+          <a href="#">Gift orders</a>
+        </div>
+        <div class="foot-col">
+          <h4>Shipping</h4>
+          <a href="#process">How it works</a>
+          <a href="#">Track an order</a>
+          <a href="#">Delivery areas</a>
+        </div>
+        <div class="foot-col">
+          <h4>Support</h4>
+          <a href="#">Returns</a>
+          <a href="#">FAQ</a>
+        </div>
+        <div class="foot-col">
+          <h4>Contact</h4>
+          <a href="mailto:sayyedtabrez880@gmail.com">sayyedtabrez880@gmail.com</a>
+          <a href="tel:+917021541831">+91 70215 41831</a>
+          <a href="#" style="cursor:default;">Mumbai, Maharashtra, India</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 TYC — Take Your Choice</span>
+      <span>Shipping worldwide, packed by hand</span>
+    </div>
+  </div>
+</footer>
+
+<div class="admin-overlay" id="customerOverlay">
+  <div class="admin-panel" style="max-width:380px;">
+    <div class="admin-head">
+      <h3 id="cust-title">Welcome to TYC</h3>
+      <button class="admin-close" id="closeCustomer">&times;</button>
+    </div>
+    <div class="admin-body">
+
+      <div id="cust-login-view">
+        <div class="admin-form" style="grid-template-columns:1fr;">
+          <div>
+            <label>Email</label>
+            <input type="email" id="cl-email" placeholder="you@example.com" autocomplete="off">
+          </div>
+          <div>
+            <label>Password</label>
+            <input type="password" id="cl-pass" placeholder="Enter password" autocomplete="off">
+          </div>
+          <div id="cl-error" style="color:#c66; font-size:12px; display:none;">Email or password is incorrect.</div>
+          <button class="admin-add-btn" id="cl-submit">Log In</button>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-top:16px; text-align:center;">
+          New here? <a href="#" id="showSignup" style="color:var(--brass); border-bottom:1px solid var(--brass);">Create an account</a>
+        </p>
+      </div>
+
+      <div id="cust-signup-view" style="display:none;">
+        <div class="admin-form" style="grid-template-columns:1fr;">
+          <div>
+            <label>Full Name</label>
+            <input type="text" id="cs-name" placeholder="Your name" autocomplete="off">
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" id="cs-email" placeholder="you@example.com" autocomplete="off">
+          </div>
+          <div>
+            <label>Password</label>
+            <input type="password" id="cs-pass" placeholder="Create a password" autocomplete="off">
+          </div>
+          <div id="cs-error" style="color:#c66; font-size:12px; display:none;"></div>
+          <button class="admin-add-btn" id="cs-submit">Create Account</button>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-top:16px; text-align:center;">
+          Already have an account? <a href="#" id="showLogin" style="color:var(--brass); border-bottom:1px solid var(--brass);">Log in</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="admin-overlay" id="loginOverlay">
+  <div class="admin-panel" style="max-width:380px;">
+    <div class="admin-head">
+      <h3>Admin Login</h3>
+      <button class="admin-close" id="closeLogin">&times;</button>
+    </div>
+    <div class="admin-body">
+      <div class="admin-form" style="grid-template-columns:1fr;">
+        <div>
+          <label>Username</label>
+          <input type="text" id="lg-user" placeholder="Enter username" autocomplete="off">
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" id="lg-pass" placeholder="Enter password" autocomplete="off">
+        </div>
+        <div id="lg-error" style="color:#c66; font-size:12px; display:none;">Incorrect username or password.</div>
+        <button class="admin-add-btn" id="lg-submit">Login</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-panel">
+    <div class="admin-head">
+      <h3>Admin — Manage Products</h3>
+      <div style="display:flex; gap:14px; align-items:center;">
+        <button class="admin-close" id="logoutAdmin" style="font-size:12px; font-family:'IBM Plex Mono',monospace;">Logout</button>
+        <button class="admin-close" id="closeAdmin">&times;</button>
+      </div>
+    </div>
+    <div class="admin-body">
+      <div class="admin-note">Changes here update the live catalog on this device instantly. This is a simple front-end panel — for a permanent, multi-user store, this would need a real backend later.</div>
+
+      <div class="admin-form" id="adminForm">
+        <div>
+          <label>Product name</label>
+          <input type="text" id="af-name" placeholder="e.g. Linen Table Runner">
+        </div>
+        <div>
+          <label>Price (₹)</label>
+          <input type="number" id="af-price" placeholder="e.g. 499">
+        </div>
+        <div>
+          <label>Category</label>
+          <select id="af-cat">
+            <option value="apparel">Apparel</option>
+            <option value="accessory">Accessory</option>
+            <option value="home">Home</option>
+            <option value="tech">Tech</option>
+          </select>
+        </div>
+        <div>
+          <label>Tag</label>
+          <select id="af-tag">
+            <option value="curated">Curated</option>
+            <option value="trending">Trending</option>
+            <option value="new">New</option>
+          </select>
+        </div>
+        <div class="full">
+          <label>Image URL (optional)</label>
+          <input type="text" id="af-image" placeholder="https://example.com/photo.jpg">
+        </div>
+        <div class="full">
+          <label>Description</label>
+          <textarea id="af-desc" placeholder="Short one-line description shown on the card"></textarea>
+        </div>
+        <button class="admin-add-btn" id="af-submit">Add Product</button>
+      </div>
+
+      <div class="admin-list-head">Current catalog (<span id="adminCount">0</span> products)</div>
+      <div id="adminList"></div>
+
+      <div class="admin-list-head" style="margin-top:30px;">Coupon Codes</div>
+      <div class="admin-form" id="couponForm" style="margin-bottom:16px;">
+        <div>
+          <label>Code</label>
+          <input type="text" id="cp-code" placeholder="e.g. WELCOME10" style="text-transform:uppercase;">
+        </div>
+        <div>
+          <label>Discount type</label>
+          <select id="cp-type">
+            <option value="percent">Percent (%)</option>
+            <option value="flat">Flat (₹)</option>
+          </select>
+        </div>
+        <div class="full">
+          <label>Discount value</label>
+          <input type="number" id="cp-value" placeholder="e.g. 10">
+        </div>
+        <button class="admin-add-btn" id="cp-submit">Add Coupon</button>
+      </div>
+      <div id="couponList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>Your Choices</h3>
+    <button class="close-btn" id="closeDrawer">&times;</button>
+  </div>
+  <div class="drawer-items" id="drawerItems">
+    <p class="drawer-empty">Nothing chosen yet. Browse the catalog and add what you like.</p>
+  </div>
+  <div class="drawer-foot">
+    <div class="admin-form" style="grid-template-columns:1fr auto; gap:8px; margin-bottom:16px;">
+      <input type="text" id="coupon-input" placeholder="Coupon code" style="text-transform:uppercase;">
+      <button class="admin-add-btn" id="coupon-apply" style="grid-column:auto; padding:0 16px;">Apply</button>
+    </div>
+    <p id="coupon-msg" style="font-size:12px; margin:-8px 0 14px; display:none;"></p>
+    <div class="total-row" id="subtotal-row" style="display:none; color:var(--muted); font-size:13px;"><span>Subtotal</span><span id="drawerSubtotal" class="mono">₹0.00</span></div>
+    <div class="total-row" id="discount-row" style="display:none; color:var(--olive); font-size:13px;"><span>Discount</span><span id="drawerDiscount" class="mono">-₹0.00</span></div>
+    <div class="total-row"><span>Total</span><span id="drawerTotal" class="mono">₹0.00</span></div>
+    <button class="ship-btn" id="shipBtn">Confirm &amp; Ship</button>
+    <p class="ship-note">Packed within 24 hours. Tracking sent by email.</p>
+  </div>
+</div>
+
+<div class="admin-overlay" id="checkoutOverlay">
+  <div class="admin-panel" style="max-width:460px;">
+    <div class="admin-head">
+      <h3 id="co-title">Checkout</h3>
+      <button class="admin-close" id="closeCheckout">&times;</button>
+    </div>
+    <div class="admin-body">
+
+      <!-- STEP 1: Shipping -->
+      <div id="co-shipping-view">
+        <div class="admin-form" style="grid-template-columns:1fr 1fr;">
+          <div class="full">
+            <label>Full Name</label>
+            <input type="text" id="co-name" placeholder="Your full name">
+          </div>
+          <div class="full">
+            <label>Address</label>
+            <input type="text" id="co-address" placeholder="House no, street, area">
+          </div>
+          <div>
+            <label>City</label>
+            <input type="text" id="co-city" placeholder="e.g. Mumbai">
+          </div>
+          <div>
+            <label>Pincode</label>
+            <input type="text" id="co-pincode" placeholder="e.g. 400001" maxlength="6">
+          </div>
+          <div class="full">
+            <label>Phone Number</label>
+            <input type="tel" id="co-phone" placeholder="10-digit mobile number" maxlength="10">
+          </div>
+          <div class="full" id="co-shipping-error" style="color:#c66; font-size:12px; display:none;"></div>
+          <button class="admin-add-btn" id="co-continue">Continue to Payment</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Payment -->
+      <div id="co-payment-view" style="display:none;">
+        <button class="co-back" id="co-back-btn">&larr; Back to shipping</button>
+        <div class="co-order-total">
+          <span>Amount to pay</span>
+          <span id="co-amount">₹0.00</span>
+        </div>
+        <div class="pay-tabs">
+          <button class="pay-tab active" data-method="card">Card</button>
+          <button class="pay-tab" data-method="upi">UPI</button>
+          <button class="pay-tab" data-method="cod">Cash on Delivery</button>
+        </div>
+
+        <div id="pay-card-fields">
+          <div class="admin-form" style="grid-template-columns:1fr;">
+            <div>
+              <label>Card Number</label>
+              <input type="text" id="pc-number" placeholder="1234 5678 9012 3456" maxlength="19">
+            </div>
+            <div>
+              <label>Name on Card</label>
+              <input type="text" id="pc-name" placeholder="As printed on card">
+            </div>
+            <div class="co-card-row">
+              <div>
+                <label>Expiry (MM/YY)</label>
+                <input type="text" id="pc-expiry" placeholder="MM/YY" maxlength="5">
+              </div>
+              <div>
+                <label>CVV</label>
+                <input type="password" id="pc-cvv" placeholder="123" maxlength="3">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pay-upi-fields" style="display:none;">
+          <div class="admin-form" style="grid-template-columns:1fr;">
+            <div>
+              <label>UPI ID</label>
+              <input type="text" id="pu-upi" placeholder="yourname@upi">
+            </div>
+          </div>
+          <div class="qr-box">Scan QR<br>(demo only)</div>
+          <p style="text-align:center; color:var(--muted); font-size:11px;">Or pay using the UPI ID above</p>
+        </div>
+
+        <div id="pay-cod-fields" style="display:none;">
+          <p style="color:var(--muted); font-size:13px; line-height:1.6; text-align:center; padding:10px 0;">
+            Pay in cash when your order is delivered to your door. No advance payment needed.
+          </p>
+        </div>
+
+        <div id="co-pay-error" style="color:#c66; font-size:12px; display:none; margin-bottom:10px;"></div>
+        <button class="admin-add-btn" id="co-pay-btn" style="margin-top:6px;">Pay Now</button>
+      </div>
+
+      <!-- STEP 3: Success -->
+      <div id="co-success-view" style="display:none;">
+        <div class="co-success">
+          <div class="tick">&#10003;</div>
+          <h3>Order Confirmed</h3>
+          <p>Your choices are packed and on their way.</p>
+          <div class="order-id" id="co-order-id">Order No. TYC-000000</div>
+          <p>Tracking details will be sent to your email.</p>
+          <button class="admin-add-btn" id="co-done-btn" style="margin-top:20px;">Done</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- ICONS (simple line-art, category glyphs) ---------- */
+const icons = {
+  apparel: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M8 3l4 2 4-2 4 4-3 3v11H7V10L4 7z"/></svg>`,
+  accessory: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><circle cx="12" cy="8" r="5"/><path d="M9 12l-2 9h10l-2-9"/></svg>`,
+  home: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>`,
+  tech: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="4" y="4" width="16" height="12" rx="1"/><path d="M8 20h8"/></svg>`
+};
+const gradients = [
+  'linear-gradient(135deg,#7c8a68,#1f1f23)',
+  'linear-gradient(135deg,#c6a15b,#17171a)',
+  'linear-gradient(135deg,#5a5f63,#0e0e10)',
+  'linear-gradient(135deg,#8f7a4d,#1f1f23)'
+];
+
+function swatchInner(p){
+  if(p.image){
+    return `<img src="${p.image}" alt="${p.name}" onerror="this.outerHTML = window.__iconFallback('${p.icon}')">`;
+  }
+  return icons[p.icon] || '';
+}
+window.__iconFallback = (iconKey)=> icons[iconKey] || '';
+
+/* ---------- DATA ---------- */
+let products = [
+  { id:1, name:'Fieldworn Overshirt', cat:'apparel', icon:'apparel', tag:'curated', price:128, desc:'Brushed cotton twill, cut for layering. Made to soften with wear.' },
+  { id:2, name:'Selvedge Weekender', cat:'apparel', icon:'accessory', tag:'trending', price:214, desc:'A canvas duffel with leather straps, built for the overnight trip.' },
+  { id:3, name:'Brass Table Lamp', cat:'home', icon:'home', tag:'curated', price:96, desc:'Solid brass base, linen shade. Warms a room without trying hard.' },
+  { id:4, name:'Ridge Wool Scarf', cat:'accessory', icon:'accessory', tag:'new', price:64, desc:'Heavyweight merino, woven in small batches each season.' },
+  { id:5, name:'Analog Desk Timer', cat:'tech', icon:'tech', tag:'new', price:58, desc:'Mechanical countdown, no app required. Quiet tick, honest design.' },
+  { id:6, name:'Waxed Canvas Tote', cat:'accessory', icon:'accessory', tag:'trending', price:88, desc:'Waterproofed canvas that gets better with every season of use.' },
+  { id:7, name:'Ceramic Pour Set', cat:'home', icon:'home', tag:'curated', price:74, desc:'Hand-thrown carafe and two cups, glazed in small runs.' },
+  { id:8, name:'Field Notebook Trio', cat:'accessory', icon:'accessory', tag:'new', price:24, desc:'Three pocket notebooks, stitched bindings, unlined pages.' },
+  { id:9, name:'Recycled Wool Throw', cat:'home', icon:'home', tag:'trending', price:112, desc:'Woven from reclaimed wool fiber, heavy enough for cold nights.' }
+];
+
+/* ---------- STATE ---------- */
+let activeFilter = 'all';
+let choices = []; // cart
+
+/* ---------- CHOOSER (hero signature component) ---------- */
+let activeChoice = 0;
+
+function getFeatured(){
+  if(products.length === 0) return [];
+  const picks = [];
+  for(let i=0;i<3;i++){
+    picks.push(products[i % products.length]);
+  }
+  return picks;
+}
+
+function renderChooser(){
+  const stage = document.getElementById('choiceStage');
+  const dots = document.getElementById('choiceDots');
+  stage.innerHTML = '';
+  dots.innerHTML = '';
+
+  const featured = getFeatured();
+  if(activeChoice >= featured.length) activeChoice = 0;
+
+  if(featured.length === 0){
+    stage.innerHTML = '<div class="choice-card" style="align-items:center;justify-content:center;text-align:center;color:var(--muted);">Add a product in Admin to see it here.</div>';
+    return;
+  }
+
+  featured.forEach((p, i)=>{
+    const offset = i - activeChoice;
+    const card = document.createElement('div');
+    card.className = 'choice-card';
+    card.style.setProperty('--gradient', gradients[i % gradients.length]);
+
+    let transform, opacity, z, filter;
+    if(offset === 0){
+      transform = 'translate(0,0) scale(1)'; opacity = 1; z = 3; filter='none';
+    } else if (offset === 1 || offset === -2){
+      transform = 'translate(28px,24px) scale(0.94)'; opacity = 0.55; z = 2; filter='brightness(0.7)';
+    } else {
+      transform = 'translate(50px,44px) scale(0.88)'; opacity = 0.3; z = 1; filter='brightness(0.5)';
+    }
+    card.style.transform = transform;
+    card.style.opacity = opacity;
+    card.style.zIndex = z;
+    card.style.filter = filter;
+
+    card.innerHTML = `
+      <div class="swatch">${swatchInner(p)}</div>
+      <div class="meta">
+        <span class="cat">${p.cat}</span>
+        <h3>${p.name}</h3>
+        <div class="price">₹${p.price.toFixed(2)}</div>
+      </div>`;
+    card.addEventListener('click', ()=>{ activeChoice = i; renderChooser(); });
+    stage.appendChild(card);
+  });
+
+  featured.forEach((p,i)=>{
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===activeChoice ? ' active' : '');
+    d.addEventListener('click', ()=>{ activeChoice = i; renderChooser(); });
+    dots.appendChild(d);
+  });
+}
+renderChooser();
+setInterval(()=>{
+  const len = getFeatured().length;
+  if(len > 0){ activeChoice = (activeChoice+1) % len; renderChooser(); }
+}, 4500);
+
+/* ---------- CATALOG GRID ---------- */
+function renderGrid(){
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = '';
+  const list = activeFilter === 'all' ? products : products.filter(p=>p.tag===activeFilter);
+
+  list.forEach(p=>{
+    const inCart = choices.some(c=>c.id===p.id);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="index mono">No. ${String(p.id).padStart(3,'0')}</div>
+      <div class="swatch" style="background:${gradients[p.id % gradients.length]}">${swatchInner(p)}</div>
+      <div class="tag">${p.tag}</div>
+      <h3>${p.name}</h3>
+      <p class="desc">${p.desc}</p>
+      <div class="row">
+        <span class="price">₹${p.price.toFixed(2)}</span>
+        <button class="add-btn ${inCart?'added':''}" data-id="${p.id}">${inCart ? 'Added' : 'Add to Choice'}</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll('.add-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = Number(btn.dataset.id);
+      const product = products.find(p=>p.id===id);
+      if(choices.some(c=>c.id===id)){
+        choices = choices.filter(c=>c.id!==id);
+      } else {
+        choices.push(product);
+      }
+      renderGrid();
+      renderDrawer();
+    });
+  });
+}
+
+document.getElementById('filters').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.chip');
+  if(!btn) return;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.filter;
+  renderGrid();
+});
+
+/* ---------- DRAWER / CART ---------- */
+let coupons = [];        // {code, type: 'percent'|'flat', value}
+let appliedCoupon = null;
+
+function renderDrawer(){
+  document.getElementById('cartCount').textContent = choices.length;
+  const itemsEl = document.getElementById('drawerItems');
+  const totalEl = document.getElementById('drawerTotal');
+  const subtotalRow = document.getElementById('subtotal-row');
+  const discountRow = document.getElementById('discount-row');
+
+  if(choices.length === 0){
+    itemsEl.innerHTML = '<p class="drawer-empty">Nothing chosen yet. Browse the catalog and add what you like.</p>';
+    totalEl.textContent = '₹0.00';
+    subtotalRow.style.display = 'none';
+    discountRow.style.display = 'none';
+    return;
+  }
+
+  itemsEl.innerHTML = '';
+  let subtotal = 0;
+  choices.forEach(p=>{
+    subtotal += p.price;
+    const row = document.createElement('div');
+    row.className = 'drawer-item';
+    row.innerHTML = `
+      <div class="sw" style="background:${gradients[p.id % gradients.length]}">${swatchInner(p)}</div>
+      <div class="info">
+        <h4>${p.name}</h4>
+        <div class="price">₹${p.price.toFixed(2)}</div>
+      </div>
+      <button class="remove" data-id="${p.id}">Remove</button>`;
+    itemsEl.appendChild(row);
+  });
+
+  let discount = 0;
+  if(appliedCoupon){
+    discount = appliedCoupon.type === 'percent'
+      ? subtotal * (appliedCoupon.value / 100)
+      : appliedCoupon.value;
+    if(discount > subtotal) discount = subtotal;
+  }
+  const total = subtotal - discount;
+
+  if(appliedCoupon){
+    subtotalRow.style.display = 'flex';
+    discountRow.style.display = 'flex';
+    document.getElementById('drawerSubtotal').textContent = '₹' + subtotal.toFixed(2);
+    document.getElementById('drawerDiscount').textContent = '-₹' + discount.toFixed(2);
+  } else {
+    subtotalRow.style.display = 'none';
+    discountRow.style.display = 'none';
+  }
+  totalEl.textContent = '₹' + total.toFixed(2);
+
+  itemsEl.querySelectorAll('.remove').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = Number(btn.dataset.id);
+      choices = choices.filter(c=>c.id!==id);
+      renderDrawer();
+      renderGrid();
+    });
+  });
+}
+
+document.getElementById('coupon-apply').addEventListener('click', ()=>{
+  const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+  const msg = document.getElementById('coupon-msg');
+  const match = coupons.find(c=>c.code.toUpperCase() === code);
+  if(!code){
+    appliedCoupon = null;
+    msg.style.display = 'none';
+    renderDrawer();
+    return;
+  }
+  if(match){
+    appliedCoupon = match;
+    msg.style.display = 'block';
+    msg.style.color = 'var(--olive)';
+    msg.textContent = match.type === 'percent'
+      ? `Applied — ${match.value}% off`
+      : `Applied — ₹${match.value} off`;
+  } else {
+    appliedCoupon = null;
+    msg.style.display = 'block';
+    msg.style.color = '#c66';
+    msg.textContent = 'Invalid coupon code.';
+  }
+  renderDrawer();
+});
+
+async function saveCoupons(){
+  try{ if(window.storage) await window.storage.set('tyc-coupons', JSON.stringify(coupons)); }
+  catch(e){ /* session only */ }
+}
+async function loadCoupons(){
+  try{
+    if(window.storage){
+      const c = await window.storage.get('tyc-coupons');
+      if(c && c.value) coupons = JSON.parse(c.value);
+    }
+  }catch(e){}
+  renderCouponList();
+}
+function renderCouponList(){
+  const list = document.getElementById('couponList');
+  if(!list) return;
+  if(coupons.length === 0){
+    list.innerHTML = '<p style="color:var(--muted); font-size:13px;">No coupons yet.</p>';
+    return;
+  }
+  list.innerHTML = '';
+  coupons.forEach((c, i)=>{
+    const row = document.createElement('div');
+    row.className = 'admin-row';
+    row.innerHTML = `
+      <div class="ar-info">
+        <h4>${c.code}</h4>
+        <span>${c.type === 'percent' ? c.value + '% off' : '₹' + c.value + ' off'}</span>
+      </div>
+      <div class="ar-actions">
+        <button data-index="${i}" class="danger">Delete</button>
+      </div>`;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      coupons.splice(Number(btn.dataset.index), 1);
+      saveCoupons();
+      renderCouponList();
+    });
+  });
+}
+document.getElementById('cp-submit').addEventListener('click', ()=>{
+  const code = document.getElementById('cp-code').value.trim().toUpperCase();
+  const type = document.getElementById('cp-type').value;
+  const value = parseFloat(document.getElementById('cp-value').value);
+  if(!code || isNaN(value) || value <= 0){
+    alert('Please enter a valid coupon code and discount value.');
+    return;
+  }
+  if(coupons.some(c=>c.code.toUpperCase() === code)){
+    alert('A coupon with this code already exists.');
+    return;
+  }
+  coupons.push({ code, type, value });
+  saveCoupons();
+  renderCouponList();
+  document.getElementById('cp-code').value = '';
+  document.getElementById('cp-value').value = '';
+});
+
+const drawer = document.getElementById('drawer');
+const overlay = document.getElementById('overlay');
+document.getElementById('openDrawer').addEventListener('click', ()=>{
+  drawer.classList.add('open'); overlay.classList.add('open');
+});
+document.getElementById('closeDrawer').addEventListener('click', closeDrawer);
+overlay.addEventListener('click', closeDrawer);
+function closeDrawer(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+
+/* ---------- CHECKOUT ---------- */
+const checkoutOverlay = document.getElementById('checkoutOverlay');
+let checkoutTotal = 0;
+let selectedPayMethod = 'card';
+
+document.getElementById('shipBtn').addEventListener('click', ()=>{
+  if(choices.length === 0) return;
+  // capture the final total (post-discount) shown in the drawer right now
+  checkoutTotal = parseFloat(document.getElementById('drawerTotal').textContent.replace('₹','')) || 0;
+
+  document.getElementById('co-shipping-view').style.display = 'block';
+  document.getElementById('co-payment-view').style.display = 'none';
+  document.getElementById('co-success-view').style.display = 'none';
+  document.getElementById('co-shipping-error').style.display = 'none';
+  ['co-name','co-address','co-city','co-pincode','co-phone'].forEach(id=>{
+    document.getElementById(id).value = '';
+  });
+  closeDrawer();
+  checkoutOverlay.classList.add('open');
+});
+
+document.getElementById('closeCheckout').addEventListener('click', ()=>{
+  checkoutOverlay.classList.remove('open');
+});
+checkoutOverlay.addEventListener('click', (e)=>{
+  if(e.target === checkoutOverlay) checkoutOverlay.classList.remove('open');
+});
+
+document.getElementById('co-continue').addEventListener('click', ()=>{
+  const name = document.getElementById('co-name').value.trim();
+  const address = document.getElementById('co-address').value.trim();
+  const city = document.getElementById('co-city').value.trim();
+  const pincode = document.getElementById('co-pincode').value.trim();
+  const phone = document.getElementById('co-phone').value.trim();
+  const errEl = document.getElementById('co-shipping-error');
+
+  if(!name || !address || !city || !/^\d{6}$/.test(pincode) || !/^\d{10}$/.test(phone)){
+    errEl.textContent = 'Please fill every field correctly (6-digit pincode, 10-digit phone).';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  document.getElementById('co-amount').textContent = '₹' + checkoutTotal.toFixed(2);
+  document.getElementById('co-shipping-view').style.display = 'none';
+  document.getElementById('co-payment-view').style.display = 'block';
+});
+
+document.getElementById('co-back-btn').addEventListener('click', ()=>{
+  document.getElementById('co-payment-view').style.display = 'none';
+  document.getElementById('co-shipping-view').style.display = 'block';
+});
+
+document.querySelectorAll('.pay-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.pay-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    selectedPayMethod = tab.dataset.method;
+    document.getElementById('pay-card-fields').style.display = selectedPayMethod === 'card' ? 'block' : 'none';
+    document.getElementById('pay-upi-fields').style.display = selectedPayMethod === 'upi' ? 'block' : 'none';
+    document.getElementById('pay-cod-fields').style.display = selectedPayMethod === 'cod' ? 'block' : 'none';
+    document.getElementById('co-pay-error').style.display = 'none';
+  });
+});
+
+document.getElementById('co-pay-btn').addEventListener('click', ()=>{
+  const errEl = document.getElementById('co-pay-error');
+  errEl.style.display = 'none';
+
+  if(selectedPayMethod === 'card'){
+    const num = document.getElementById('pc-number').value.replace(/\s/g,'');
+    const cardName = document.getElementById('pc-name').value.trim();
+    const expiry = document.getElementById('pc-expiry').value.trim();
+    const cvv = document.getElementById('pc-cvv').value.trim();
+    if(!/^\d{13,16}$/.test(num) || !cardName || !/^\d{2}\/\d{2}$/.test(expiry) || !/^\d{3}$/.test(cvv)){
+      errEl.textContent = 'Please check your card details and try again.';
+      errEl.style.display = 'block';
+      return;
+    }
+  } else if(selectedPayMethod === 'upi'){
+    const upi = document.getElementById('pu-upi').value.trim();
+    if(!/^[\w.\-]{2,}@[\w]{2,}$/.test(upi)){
+      errEl.textContent = 'Please enter a valid UPI ID (e.g. name@bank).';
+      errEl.style.display = 'block';
+      return;
+    }
+  }
+  // COD needs no validation
+
+  const btn = document.getElementById('co-pay-btn');
+  const original = btn.textContent;
+  btn.textContent = selectedPayMethod === 'cod' ? 'Confirming order...' : 'Processing payment...';
+  btn.disabled = true;
+
+  setTimeout(async ()=>{
+    btn.disabled = false;
+    btn.textContent = original;
+
+    const orderId = 'TYC-' + Math.floor(100000 + Math.random()*900000);
+    document.getElementById('co-order-id').textContent = 'Order No. ' + orderId;
+
+    // Send order details to the owner's email via Formspree
+    const orderPayload = {
+      _subject: `New TYC Order — ${orderId}`,
+      order_id: orderId,
+      customer_name: document.getElementById('co-name').value.trim(),
+      phone: document.getElementById('co-phone').value.trim(),
+      address: document.getElementById('co-address').value.trim(),
+      city: document.getElementById('co-city').value.trim(),
+      pincode: document.getElementById('co-pincode').value.trim(),
+      payment_method: selectedPayMethod.toUpperCase(),
+      amount: '₹' + checkoutTotal.toFixed(2),
+      items: choices.map(p => `${p.name} (₹${p.price.toFixed(2)})`).join(', '),
+      account_email: currentCustomer ? currentCustomer.email : 'Guest checkout'
+    };
+
+    try{
+      await fetch('https://formspree.io/f/xlgqypnj', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(orderPayload)
+      });
+    }catch(e){
+      console.warn('Order email notification failed to send:', e);
+    }
+
+    document.getElementById('co-payment-view').style.display = 'none';
+    document.getElementById('co-success-view').style.display = 'block';
+
+    // clear cart + card fields (never persisted anywhere)
+    choices = [];
+    appliedCoupon = null;
+    document.getElementById('coupon-input').value = '';
+    document.getElementById('coupon-msg').style.display = 'none';
+    ['pc-number','pc-name','pc-expiry','pc-cvv','pu-upi'].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.value = '';
+    });
+    renderDrawer();
+    renderGrid();
+  }, 1600);
+});
+
+document.getElementById('co-done-btn').addEventListener('click', ()=>{
+  checkoutOverlay.classList.remove('open');
+});
+
+document.getElementById('pc-number').addEventListener('input', (e)=>{
+  let v = e.target.value.replace(/\D/g,'').slice(0,16);
+  e.target.value = v.replace(/(.{4})/g,'$1 ').trim();
+});
+document.getElementById('pc-expiry').addEventListener('input', (e)=>{
+  let v = e.target.value.replace(/\D/g,'').slice(0,4);
+  if(v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+  e.target.value = v;
+});
+
+/* ---------- CUSTOMER LOGIN / SIGNUP ---------- */
+let customers = [];      // {name, email, password}
+let currentCustomer = null; // {name, email}
+
+async function saveCustomers(){
+  try{ if(window.storage) await window.storage.set('tyc-customers', JSON.stringify(customers)); }
+  catch(e){ /* session only */ }
+}
+async function saveSession(){
+  try{
+    if(window.storage){
+      if(currentCustomer) await window.storage.set('tyc-session', JSON.stringify(currentCustomer));
+      else await window.storage.delete('tyc-session');
+    }
+  }catch(e){ /* session only */ }
+}
+async function loadCustomerData(){
+  try{
+    if(window.storage){
+      const c = await window.storage.get('tyc-customers');
+      if(c && c.value) customers = JSON.parse(c.value);
+    }
+  }catch(e){}
+  try{
+    if(window.storage){
+      const s = await window.storage.get('tyc-session');
+      if(s && s.value) currentCustomer = JSON.parse(s.value);
+    }
+  }catch(e){}
+  renderCustomerNav();
+}
+
+function renderCustomerNav(){
+  const btn = document.getElementById('customerNavBtn');
+  btn.textContent = currentCustomer ? `Hi, ${currentCustomer.name.split(' ')[0]} (Logout)` : 'Login';
+}
+
+const customerOverlay = document.getElementById('customerOverlay');
+document.getElementById('customerNavBtn').addEventListener('click', ()=>{
+  if(currentCustomer){
+    currentCustomer = null;
+    saveSession();
+    renderCustomerNav();
+  } else {
+    document.getElementById('cust-login-view').style.display = 'block';
+    document.getElementById('cust-signup-view').style.display = 'none';
+    document.getElementById('cl-email').value = '';
+    document.getElementById('cl-pass').value = '';
+    document.getElementById('cl-error').style.display = 'none';
+    customerOverlay.classList.add('open');
+  }
+});
+document.getElementById('closeCustomer').addEventListener('click', ()=>{
+  customerOverlay.classList.remove('open');
+});
+customerOverlay.addEventListener('click', (e)=>{
+  if(e.target === customerOverlay) customerOverlay.classList.remove('open');
+});
+
+document.getElementById('showSignup').addEventListener('click', (e)=>{
+  e.preventDefault();
+  document.getElementById('cust-login-view').style.display = 'none';
+  document.getElementById('cust-signup-view').style.display = 'block';
+});
+document.getElementById('showLogin').addEventListener('click', (e)=>{
+  e.preventDefault();
+  document.getElementById('cust-signup-view').style.display = 'none';
+  document.getElementById('cust-login-view').style.display = 'block';
+});
+
+document.getElementById('cl-submit').addEventListener('click', ()=>{
+  const email = document.getElementById('cl-email').value.trim().toLowerCase();
+  const pass = document.getElementById('cl-pass').value;
+  const match = customers.find(c=>c.email.toLowerCase()===email && c.password===pass);
+  if(match){
+    currentCustomer = { name: match.name, email: match.email };
+    saveSession();
+    renderCustomerNav();
+    customerOverlay.classList.remove('open');
+  } else {
+    document.getElementById('cl-error').style.display = 'block';
+  }
+});
+
+document.getElementById('cs-submit').addEventListener('click', ()=>{
+  const name = document.getElementById('cs-name').value.trim();
+  const email = document.getElementById('cs-email').value.trim().toLowerCase();
+  const pass = document.getElementById('cs-pass').value;
+  const errEl = document.getElementById('cs-error');
+
+  if(!name || !email || !pass){
+    errEl.textContent = 'Please fill in all fields.';
+    errEl.style.display = 'block';
+    return;
+  }
+  if(customers.some(c=>c.email.toLowerCase()===email)){
+    errEl.textContent = 'An account with this email already exists.';
+    errEl.style.display = 'block';
+    return;
+  }
+  customers.push({ name, email, password: pass });
+  saveCustomers();
+  currentCustomer = { name, email };
+  saveSession();
+  renderCustomerNav();
+  customerOverlay.classList.remove('open');
+});
+
+/* ---------- ADMIN PANEL ---------- */
+let nextId = Math.max(...products.map(p=>p.id)) + 1;
+let editingId = null; // null = adding new, otherwise editing this id
+
+async function saveProducts(){
+  try{
+    if(window.storage){
+      await window.storage.set('tyc-products', JSON.stringify(products));
+    }
+  }catch(e){ console.warn('Storage not available, changes will last this session only.'); }
+}
+
+async function loadProducts(){
+  try{
+    if(window.storage){
+      const result = await window.storage.get('tyc-products');
+      if(result && result.value){
+        const saved = JSON.parse(result.value);
+        if(Array.isArray(saved) && saved.length){
+          products = saved;
+          nextId = Math.max(...products.map(p=>p.id)) + 1;
+        }
+      }
+    }
+  }catch(e){ /* no saved data yet, keep defaults */ }
+  renderGrid();
+  renderChooser();
+  renderAdminList();
+}
+
+function renderAdminList(){
+  const list = document.getElementById('adminList');
+  document.getElementById('adminCount').textContent = products.length;
+  list.innerHTML = '';
+  products.forEach(p=>{
+    const row = document.createElement('div');
+    row.className = 'admin-row';
+    row.innerHTML = `
+      <div class="ar-info">
+        <h4>${p.name}</h4>
+        <span>No. ${String(p.id).padStart(3,'0')} · ${p.cat} · ${p.tag} · ₹${p.price.toFixed(2)}</span>
+      </div>
+      <div class="ar-actions">
+        <button data-action="edit" data-id="${p.id}">Edit</button>
+        <button data-action="delete" data-id="${p.id}" class="danger">Delete</button>
+      </div>`;
+    list.appendChild(row);
+  });
+
+  list.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = Number(btn.dataset.id);
+      if(btn.dataset.action === 'delete'){
+        products = products.filter(p=>p.id !== id);
+        saveProducts();
+        renderAdminList();
+        renderGrid();
+        renderChooser();
+      } else {
+        const p = products.find(p=>p.id===id);
+        if(!p) return;
+        editingId = id;
+        document.getElementById('af-name').value = p.name;
+        document.getElementById('af-price').value = p.price;
+        document.getElementById('af-cat').value = p.cat;
+        document.getElementById('af-tag').value = p.tag;
+        document.getElementById('af-image').value = p.image || '';
+        document.getElementById('af-desc').value = p.desc;
+        document.getElementById('af-submit').textContent = 'Save Changes';
+        document.getElementById('adminForm').scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    });
+  });
+}
+
+function clearAdminForm(){
+  editingId = null;
+  document.getElementById('af-name').value = '';
+  document.getElementById('af-price').value = '';
+  document.getElementById('af-cat').value = 'apparel';
+  document.getElementById('af-tag').value = 'curated';
+  document.getElementById('af-image').value = '';
+  document.getElementById('af-desc').value = '';
+  document.getElementById('af-submit').textContent = 'Add Product';
+}
+
+document.getElementById('af-submit').addEventListener('click', ()=>{
+  const name = document.getElementById('af-name').value.trim();
+  const price = parseFloat(document.getElementById('af-price').value);
+  const cat = document.getElementById('af-cat').value;
+  const tag = document.getElementById('af-tag').value;
+  const image = document.getElementById('af-image').value.trim();
+  const desc = document.getElementById('af-desc').value.trim();
+
+  if(!name || isNaN(price) || price <= 0){
+    alert('Please enter at least a product name and a valid price.');
+    return;
+  }
+
+  if(editingId !== null){
+    const p = products.find(p=>p.id===editingId);
+    if(p){ p.name=name; p.price=price; p.cat=cat; p.icon=cat; p.tag=tag; p.image=image; p.desc=desc || p.desc; }
+  } else {
+    products.push({ id: nextId++, name, cat, icon: cat, tag, price, image, desc: desc || 'No description added yet.' });
+  }
+
+  saveProducts();
+  clearAdminForm();
+  renderAdminList();
+  renderGrid();
+  renderChooser();
+});
+
+const ADMIN_USERNAME = 'tabrezsayyed@tyc';       // change this to your own username
+const ADMIN_PASSWORD = 'TabrezKushmeshwarVivek';     // change this to your own password
+let adminUnlocked = false;
+
+const adminOverlay = document.getElementById('adminOverlay');
+const loginOverlay = document.getElementById('loginOverlay');
+
+document.getElementById('openAdmin').addEventListener('click', ()=>{
+  if(adminUnlocked){
+    renderAdminList();
+    adminOverlay.classList.add('open');
+  } else {
+    document.getElementById('lg-user').value = '';
+    document.getElementById('lg-pass').value = '';
+    document.getElementById('lg-error').style.display = 'none';
+    loginOverlay.classList.add('open');
+  }
+});
+
+function attemptLogin(){
+  const user = document.getElementById('lg-user').value.trim();
+  const pass = document.getElementById('lg-pass').value;
+  if(user === ADMIN_USERNAME && pass === ADMIN_PASSWORD){
+    adminUnlocked = true;
+    loginOverlay.classList.remove('open');
+    renderAdminList();
+    adminOverlay.classList.add('open');
+  } else {
+    document.getElementById('lg-error').style.display = 'block';
+  }
+}
+
+document.getElementById('lg-submit').addEventListener('click', attemptLogin);
+document.getElementById('lg-pass').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') attemptLogin();
+});
+document.getElementById('closeLogin').addEventListener('click', ()=>{
+  loginOverlay.classList.remove('open');
+});
+loginOverlay.addEventListener('click', (e)=>{
+  if(e.target === loginOverlay) loginOverlay.classList.remove('open');
+});
+document.getElementById('closeAdmin').addEventListener('click', ()=>{
+  adminOverlay.classList.remove('open');
+  clearAdminForm();
+});
+document.getElementById('logoutAdmin').addEventListener('click', ()=>{
+  adminUnlocked = false;
+  adminOverlay.classList.remove('open');
+  clearAdminForm();
+});
+adminOverlay.addEventListener('click', (e)=>{
+  if(e.target === adminOverlay){
+    adminOverlay.classList.remove('open');
+    clearAdminForm();
+  }
+});
+
+/* ---------- INIT ---------- */
+renderGrid();
+renderDrawer();
+loadProducts();
+loadCustomerData();
+loadCoupons();
+</script>
+
+</body>
+</html>
